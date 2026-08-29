@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventFlow - Controle de Entrada</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg-glows">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <!-- Barra de Navegação Superior Global -->
+    <header class="global-header">
+        <div class="logo">
+            <span class="logo-icon">✦</span>
+            <h1>EventFlow</h1>
+        </div>
+        <div class="header-actions">
+            <div class="event-selector-container select-wrapper">
+                <select id="global-event-select" class="glass-select">
+                    <!-- Preenchido via JS -->
+                </select>
+            </div>
+            <button id="btn-change-profile" class="glass-btn btn-secondary btn-sm" style="display: none;">
+                Alterar Perfil
+            </button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- 1. TELA DE PORTAL (SELEÇÃO DE PERFIL) -->
+        <section id="view-portal" class="view-section active">
+            <div class="portal-hero">
+                <h2>Seja bem-vindo ao <span>EventFlow</span></h2>
+                <p>Selecione seu perfil de acesso para continuar</p>
+            </div>
+            <div class="profile-cards-grid">
+                <div class="profile-card" data-profile="admin">
+                    <div class="profile-icon">🛡️</div>
+                    <h3>Administrador</h3>
+                    <p>Gerencie eventos, relatórios, cadastros e acesse dados em tempo real.</p>
+                    <span class="btn-card">Acessar Painel</span>
+                </div>
+                <div class="profile-card" data-profile="receptionist">
+                    <div class="profile-icon">🔑</div>
+                    <h3>Recepcionista</h3>
+                    <p>Realize check-in rápido de convidados na lista de presença.</p>
+                    <span class="btn-card">Iniciar Recepção</span>
+                </div>
+                <div class="profile-card" data-profile="guest">
+                    <div class="profile-icon">🎟️</div>
+                    <h3>Convidado</h3>
+                    <p>Inscreva-se nos eventos disponíveis e garanta seu ticket digital.</p>
+                    <span class="btn-card">Auto-Inscrição</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PAINEL DO CONVIDADO (AUTO-INSCRIÇÃO) -->
+        <section id="view-guest" class="view-section">
+            <div class="section-header">
+                <h2>Inscrição no Evento</h2>
+                <p>Preencha seus dados para garantir sua vaga</p>
+            </div>
+            <div class="glass-card form-container">
+                <form id="form-registration" class="event-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="reg-name">Nome Completo</label>
+                            <input type="text" id="reg-name" required placeholder="Ex: João Silva">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-email">E-mail</label>
+                            <input type="email" id="reg-email" required placeholder="Ex: joao@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-whatsapp">WhatsApp</label>
+                            <input type="tel" id="reg-whatsapp" required placeholder="Ex: (11) 99999-9999">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-dob">Data de Nascimento</label>
+                            <input type="date" id="reg-dob" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="reg-cpf">CPF</label>
+                            <input type="text" id="reg-cpf" required placeholder="000.000.000-00">
+                        </div>
+                    </div>
+                    <button type="submit" class="glass-btn btn-primary">Realizar Inscrição</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. PAINEL DA RECEPÇÃO -->
+        <section id="view-receptionist" class="view-section">
+            <div class="section-header flex-header">
+                <div>
+                    <h2>Portal da Recepção</h2>
+                    <p>Busca rápida e controle de entrada de convidados</p>
+                </div>
+                <div class="reception-stats">
+                    <div class="stat-bubble">
+                        <span class="stat-label">Presentes:</span>
+                        <span id="reception-present-count" class="stat-value">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-bar-container">
+                <input type="text" id="reception-search" placeholder="Buscar por Nome, CPF ou E-mail...">
+                <span class="search-icon">🔍</span>
+            </div>
+
+            <div class="glass-card list-container">
+                <table class="data-table" id="reception-table">
+                    <thead>
+                        <tr>
+                            <th>Convidado</th>
+                            <th>CPF (Mascarado)</th>
+                            <th>E-mail</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-right">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reception-list-body">
+                        <!-- Linhas geradas via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. PAINEL DO ADMINISTRADOR -->
+        <section id="view-admin" class="view-section">
+            <div class="section-header flex-header">
+                <div>
+                    <h2>Painel do Administrador</h2>
+                    <p>Controle geral, monitoramento e relatórios do evento</p>
+                </div>
+                <div class="admin-actions">
+                    <button id="btn-new-event" class="glass-btn btn-secondary">Novo Evento</button>
+                    <button id="btn-export-pdf" class="glass-btn btn-primary">Exportar PDF</button>
+                </div>
+            </div>
+
+            <!-- Grid de Métricas Principais -->
+            <div class="metrics-grid">
+                <div class="metric-card glass-card">
+                    <div class="metric-info">
+                        <span class="metric-title">Total de Inscritos</span>
+                        <h3 id="metric-registered">0</h3>
+                    </div>
+                    <div class="metric-icon bg-blue">👥</div>
+                </div>
+                <div class="metric-card glass-card">
+                    <div class="metric-info">
+                        <span class="metric-title">Presentes</span>
+                        <h3 id="metric-present">0</h3>
+                    </div>
+                    <div class="metric-icon bg-green">✓</div>
+                </div>
+                <div class="metric-card glass-card">
+                    <div class="metric-info">
+                        <span class="metric-title">Ausentes</span>
+                        <h3 id="metric-absent">0</h3>
+                    </div>
+                    <div class="metric-icon bg-red">✗</div>
+                </div>
+                <div class="metric-card glass-card">
+                    <div class="metric-info">
+                        <span class="metric-title">Taxa de Presença</span>
+                        <h3 id="metric-rate">0%</h3>
+                    </div>
+                    <div class="metric-icon bg-purple">📈</div>
+                </div>
+            </div>
+
+            <!-- Gráficos e Tabelas Gerenciais -->
+            <div class="admin-grid">
+                <div class="glass-card chart-container">
+                    <h3>Presença por Horário</h3>
+                    <div class="chart-wrapper">
+                        <!-- Gráfico SVG Customizado Interativo -->
+                        <svg id="timeline-chart" viewBox="0 0 500 200" width="100%" height="100%">
+                            <!-- Gerado via JS -->
+                        </svg>
+                    </div>
+                </div>
+                
+                <div class="glass-card chart-container">
+                    <h3>Inscritos vs Presentes</h3>
+                    <div class="pie-chart-wrapper">
+                        <!-- Gráfico de Pizza SVG Customizado -->
+                        <svg id="pie-chart" viewBox="0 0 200 200" width="100%" height="100%">
+                            <!-- Gerado via JS -->
+                        </svg>
+                        <div class="pie-legend">
+                            <div><span class="legend-dot present"></span> Presentes (<span id="pie-pct-present">0%</span>)</div>
+                            <div><span class="legend-dot absent"></span> Ausentes (<span id="pie-pct-absent">0%</span>)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card admin-list-container">
+                <div class="list-header-actions">
+                    <h3>Lista Detalhada de Participantes</h3>
+                    <div class="select-wrapper">
+                        <select id="admin-filter-status" class="glass-select">
+                            <option value="all">Todos</option>
+                            <option value="present">Presentes</option>
+                            <option value="absent">Ausentes</option>
+                        </select>
+                    </div>
+                </div>
+                <table class="data-table" id="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>CPF</th>
+                            <th>E-mail</th>
+                            <th>WhatsApp</th>
+                            <th>Idade</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-list-body">
+                        <!-- Linhas geradas via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modais e Popups -->
+    <!-- 1. Modal de Novo Evento -->
+    <div id="modal-event" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <h3>Cadastrar Novo Evento</h3>
+            <form id="form-new-event">
+                <div class="form-group">
+                    <label for="event-title">Nome do Evento</label>
+                    <input type="text" id="event-title" required placeholder="Ex: Masterclass Backend">
+                </div>
+                <div class="form-group">
+                    <label for="event-date">Data do Evento</label>
+                    <input type="date" id="event-date" required>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" id="btn-close-event-modal" class="glass-btn btn-secondary">Cancelar</button>
+                    <button type="submit" class="glass-btn btn-primary">Salvar Evento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Modal do Ticket Digital (Comprovante Convidado) -->
+    <div id="modal-ticket" class="modal-overlay">
+        <div class="modal-content ticket-card glass-card">
+            <span class="ticket-badge">Inscrição Confirmada</span>
+            <h3 id="ticket-event-title">Nome do Evento</h3>
+            <div class="ticket-divider"></div>
+            <div class="ticket-details">
+                <p><strong>Nome:</strong> <span id="ticket-guest-name">...</span></p>
+                <p><strong>WhatsApp:</strong> <span id="ticket-guest-whatsapp">...</span></p>
+                <p><strong>CPF:</strong> <span id="ticket-guest-cpf">...</span></p>
+            </div>
+            <div class="ticket-qr-container">
+                <!-- Simulação de QR Code Premium em SVG -->
+                <svg width="120" height="120" viewBox="0 0 100 100">
+                    <rect width="100" height="100" fill="none" />
+                    <!-- Padrões simulando QR Code -->
+                    <rect x="5" y="5" width="25" height="25" fill="#a78bfa" />
+                    <rect x="10" y="10" width="15" height="15" fill="#1e1b4b" />
+                    <rect x="70" y="5" width="25" height="25" fill="#a78bfa" />
+                    <rect x="75" y="10" width="15" height="15" fill="#1e1b4b" />
+                    <rect x="5" y="70" width="25" height="25" fill="#a78bfa" />
+                    <rect x="10" y="75" width="15" height="15" fill="#1e1b4b" />
+                    <rect x="40" y="40" width="20" height="20" fill="#a78bfa" />
+                    <!-- Detalhes aleatórios -->
+                    <rect x="35" y="15" width="10" height="10" fill="#6366f1" />
+                    <rect x="50" y="10" width="5" height="15" fill="#6366f1" />
+                    <rect x="15" y="40" width="10" height="15" fill="#6366f1" />
+                    <rect x="40" y="70" width="15" height="10" fill="#6366f1" />
+                    <rect x="70" y="45" width="15" height="15" fill="#6366f1" />
+                    <rect x="80" y="70" width="10" height="10" fill="#6366f1" />
+                </svg>
+            </div>
+            <p class="ticket-footer">Apresente este código ou seu CPF no balcão de entrada.</p>
+            <button id="btn-close-ticket" class="glass-btn btn-primary btn-sm">Fechar e Concluir</button>
+        </div>
+    </div>
+
+    <!-- Container de Toasts/Notificações de Sistema -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
